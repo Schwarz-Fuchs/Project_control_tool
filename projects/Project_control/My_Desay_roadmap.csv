@@ -1,0 +1,6 @@
+﻿id,name,module_id,start,end,status,spent_hours,next,kind,result,confirmed,module_name,module_deadline,module_budget_hours,module_start,module_end,project_deadline,task_details
+task-253eb780-f8b7-4670-96b2-bca6045dc4db,备份/梳理/跑通马洪已有代码,马洪项目交接,2026-11-16,2026-11-19,done,,,,,,,,,,,,https://yesv-desaysv.feishu.cn/docx/XKONd3sySoJRlnxQnNycgPrLnRh
+task-ceaa4fa9-7b9f-47d4-a219-89dba93c5fa5,分析已有路径局限与下一步方向,马洪项目交接,2026-11-18,2026-11-19,done,,task-ed762528-8ff8-41aa-b4e9-596d2efa59c3,,,,,,,,,,https://yesv-desaysv.feishu.cn/docx/GVsdd2aZdo3e2TxozqhcPaURnMA
+task-ed762528-8ff8-41aa-b4e9-596d2efa59c3,"可用模型探究, 本地部署Kimodo , 车内场景0-shot 测试，微调数据集查找",基于Kimodo的车内3D动作序列生成 (不考虑实体交互),2026-11-20,2026-11-23,done,,task-8d3f80d7-9f5d-4fd3-b45f-059709a8025a,,,,,,,,,,"20 日报：https://yesv-desaysv.feishu.cn/docx/UWbNdJJWaoRrTcxU6JycBzNAn3d
+24 日报：https://yesv-desaysv.feishu.cn/docx/OXB9d0VFUoYUdDxUYzhca6pDn7f"
+task-8d3f80d7-9f5d-4fd3-b45f-059709a8025a,"使用GEM-X, Drive & Act 合成数据集",基于Kimodo的车内3D动作序列生成 (不考虑实体交互),2026-11-24,2026-11-26,doing,,,,,,,,,,,,26 日报 ：https://yesv-desaysv.feishu.cn/docx/UODzdKcGHooAodxWQBDczaTmngf
