@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目路线图</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:flex;flex-direction:column;height:100dvh;background:#edf1f4;color:#182633;font:14px system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:18px 24px;background:#142d3a;color:white}
+h1{font-size:20px;margin:0} h2{font-size:16px;margin:0}
+#notice{flex:1;text-align:right;font-size:13px;color:#d4e3e8}
+#notice[data-error="true"]{color:#ffc3a8}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:1px solid #cad6dc;border-radius:7px;padding:7px 11px;background:white;color:#243746}
+button.primary{background:#b0edc8;border-color:#b0edc8;color:#142d3a;font-weight:700}
+button:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}
+main{--left-width:16%;--bottom-height:185px;display:grid;flex:1;min-height:0;
+  grid-template-columns:clamp(120px,var(--left-width),calc(100% - 300px)) 9px minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) 9px clamp(140px,var(--bottom-height),calc(100% - 160px))}
+main.hide-left{grid-template-columns:88px 0 minmax(0,1fr)}
+main.hide-bottom{grid-template-rows:minmax(0,1fr) 0 45px}
+.separator{touch-action:none;background:#dce5eb;display:grid;place-items:center}
+.separator:hover,.separator:focus-visible,.separator.dragging{background:#b9d4d9;outline:none}
+.separator::after{content:"";display:block;border-radius:4px;background:#668a99}
+#split-right{grid-column:2;grid-row:1;cursor:col-resize}
+#split-right::after{width:3px;height:26px}
+#split-bottom{grid-column:1/-1;grid-row:2;cursor:row-resize}
+#split-bottom::after{width:26px;height:3px}
+#preview-pane{grid-column:3;grid-row:1}
+.pane-header{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 12px}
+.pane-header button{white-space:nowrap;font-size:12px}
+.hide-left #left-heading,.hide-bottom #bottom-heading{display:none}
+.bottom{grid-column:1/-1;grid-row:3;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);
+  overflow:hidden;background:#f8fbfc;border-top:1px solid #cdd7de}
+.bottom-body{display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,2fr);
+  gap:12px;min-height:0;padding:0 12px 10px}
+.bottom-search,.bottom-details{display:flex;flex-direction:column;min-height:0;min-width:0;gap:5px}
+.notes-heading{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;color:#445969}
+.notes-heading button{padding:3px 7px;font-size:12px}
+#task-notes{flex:1;min-height:24px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;
+  padding:7px 8px;border:1px solid #bdcbd4;border-radius:6px;background:#fff}
+#task-notes a{color:#086b85;text-decoration:underline;cursor:pointer}
+#task-notes.notes-empty{color:#647583}
+.bottom textarea{width:100%;flex:1;min-height:24px;resize:none}
+.bottom .search-label{margin:0}
+#project-name{max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b0edc8}
+aside,.preview{background:white}
+aside{container-type:inline-size;grid-column:1;grid-row:1;border-right:1px solid #cdd7de;display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.preview{overflow:auto}
+#left-body{min-height:0;overflow:auto;padding:0 12px 12px}
+.hide-left #left-pane .pane-header{padding-inline:6px;justify-content:center}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#search{width:100%}
+.search-label{margin-top:12px}
+#matches{margin:0;padding:0;list-style:none;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+#matches li{margin-bottom:4px}
+#matches button{width:100%;text-align:left}
+#matches [aria-current="true"]{background:#e1f2ee;border-color:#6fa697}
+#matches .empty{padding:6px 0;color:#596d7b}
+#block-details{padding:4px 8px;background:#eef5f5;color:#25434b;overflow:auto;max-height:2.6em;overflow-wrap:anywhere}
+#editing{margin:0 0 12px;color:#123b43;overflow-wrap:anywhere}
+#diagram [data-task-id],#diagram [data-module-id]{cursor:pointer;outline:none}
+#diagram :is([data-task-id],[data-module-id]):is(:hover,:focus-visible,.selected)>rect{
+  stroke:#132b37;stroke-width:3;stroke-dasharray:5 3;vector-effect:non-scaling-stroke
+}
+select,input,textarea{min-width:0;padding:7px 8px;border:1px solid #bdcbd4;border-radius:6px;color:#243746;background:#fff}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:grid;gap:4px;color:#445969;font-size:13px}
+.wide{grid-column:1 / -1}
+dialog{width:min(92vw,440px);padding:18px;border:1px solid #bdcbd4;border-radius:12px;color:#182633}
+dialog::backdrop{background:#142d3a88}
+dialog form{display:grid;gap:12px;margin-top:12px}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px}
+.connections{margin-top:12px}
+.connection-row{display:grid;gap:6px;padding:8px 0;border-bottom:1px solid #e2e8eb}
+summary{cursor:pointer;font-weight:600;margin:10px 0}
+#remove{margin-top:15px;color:#a3292f}
+.preview-heading{position:sticky;top:0;left:0;z-index:1;padding:12px 16px;background:#f5f8f9;border-bottom:1px solid #e2e8eb}
+.preview-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
+.preview-controls label{display:flex;align-items:center;gap:5px}
+.deadline-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.zoom-slider{max-width:100%;white-space:nowrap}
+#zoom{padding:0;width:550px;max-width:100%;min-width:0;flex:0 1 550px;accent-color:#007e83}
+#zoom[data-overflow="true"]{accent-color:#e8b419}
+#zoom-value{width:6.3rem;color:#445969;font-variant-numeric:tabular-nums}
+#diagram{padding:0 12px 12px;min-width:100%;width:max-content}
+@container (max-width:220px){
+  .fields{grid-template-columns:minmax(0,1fr)}
+  #left-pane .pane-header{flex-wrap:wrap}
+}
+@media(max-width:760px){
+  body{height:auto;min-height:100dvh} header{padding:12px;flex-wrap:wrap}
+  #notice{order:3;flex-basis:100%;text-align:left}
+  main{display:block} aside{border-right:0} #split-right{display:none}
+  .preview{max-height:65vh} #split-bottom{height:12px}
+  #left-body{max-height:60vh}
+  .bottom{height:clamp(140px,var(--bottom-height),75dvh)}
+  .hide-bottom .bottom{height:45px}
+  .bottom-body{grid-template-columns:minmax(105px,1fr) minmax(0,1.3fr)}
+}
+</style>
+<header>
+  <h1>项目路线图</h1><strong id="project-name"></strong>
+  <output id="notice" aria-live="polite">加载中…</output>
+  <button id="new" disabled>新建项目</button><button id="open" disabled>打开项目</button><button id="save" class="primary" disabled>保存</button>
+  <button id="save-as" disabled>项目另存为</button>
+  <button id="download" type="button" disabled>下载 SVG</button>
+  <button id="download-html" type="button" disabled>下载 HTML</button>
+</header>
+<main id="workspace">
+<aside id="left-pane" aria-label="任务设置">
+  <div class="pane-header">
+    <h2 id="left-heading">任务设置</h2>
+    <button id="toggle-left" type="button" aria-controls="left-body" aria-expanded="true">隐藏左栏</button>
+  </div>
+  <div id="left-body">
+    <div class="toolbar"><button id="add" disabled>＋ 添加任务</button></div>
+    <div id="editor"></div>
+  </div>
+</aside>
+<div id="split-right" class="separator" role="separator" aria-label="调整左右栏宽度" aria-controls="left-pane" aria-orientation="vertical" tabindex="0"></div>
+<section id="preview-pane" class="preview" aria-label="路线图预览">
+  <div class="preview-heading">
+    <h2>实时预览</h2>
+    <div class="preview-controls">
+      <label class="zoom-slider">时间轴 <input id="zoom" type="range" min="1" max="2000" step="1" value="100"></label>
+      <label><input id="zoom-value" type="number" min="0.1" step="any" value="100" aria-label="缩放百分比">%</label>
+      <button id="fit" type="button">适应窗口</button>
+      <div class="deadline-controls" role="group" aria-label="项目截止日">
+        <label>项目截止日 <input id="project-deadline" type="date" disabled></label>
+        <label><input id="deadlines" type="checkbox">预览至截止日</label>
+      </div>
+    </div>
+  </div>
+  <div id="diagram"></div>
+</section>
+<div id="split-bottom" class="separator" role="separator" aria-label="调整底栏高度" aria-controls="bottom-pane" aria-orientation="horizontal" tabindex="0"></div>
+<section id="bottom-pane" class="bottom" aria-label="搜索与任务详细">
+  <div class="pane-header">
+    <h2 id="bottom-heading">搜索与任务详细</h2>
+    <button id="toggle-bottom" type="button" aria-controls="bottom-body" aria-expanded="true">隐藏底栏</button>
+  </div>
+  <div id="bottom-body" class="bottom-body">
+    <div class="bottom-search">
+      <label class="search-label">搜索任务
+        <input id="search" type="search" placeholder="任务名称、模块或说明" autocomplete="off" disabled>
+      </label>
+      <ul id="matches" aria-label="搜索结果"></ul>
+    </div>
+    <div class="bottom-details">
+      <div id="block-details" role="status" hidden></div>
+      <div class="notes-heading">
+        <label id="task-notes-label" for="task-details">任务详细</label>
+        <button id="edit-notes" type="button" disabled>编辑说明</button>
+      </div>
+      <div id="task-notes" role="region" aria-labelledby="task-notes-label" tabindex="0"></div>
+      <textarea id="task-details" rows="3" placeholder="填写选中任务的详细说明" hidden disabled></textarea>
+    </div>
+  </div>
+</section>
+</main>
+<dialog id="task-dialog" aria-labelledby="task-dialog-title">
+  <h2 id="task-dialog-title">添加任务</h2>
+  <form id="add-form">
+    <label>任务名称 <input id="new-task-name" required autofocus></label>
+    <label>所属模块 <input id="new-task-module" list="module-names" placeholder="默认使用「未分组」"></label>
+    <div class="fields">
+      <label>开始日期 <input id="new-task-start" type="date" required></label>
+      <label>结束日期 <input id="new-task-end" type="date" required></label>
+    </div>
+    <div class="dialog-actions">
+      <button id="cancel-add" type="button">取消</button><button class="primary">添加并更新图表</button>
+    </div>
+  </form>
+</dialog>
+<datalist id="module-names"></datalist>
+<script>
+const $ = id => document.getElementById(id);
+let rows = [], revision, fileToken, projectName = "", current = 0, moduleMode = false, dirty = false, saving = false, opening = false, timer, request = 0;
+let loaded = false, latestSvg = "", requestedWidth;
+let zoomPercent = 100, revealTask;
+const MAX_CANVAS_WIDTH = 1000000;
+const taskFields = [
+  ['name','任务名称','text',true], ['module','所属模块','text',true],
+  ['start','开始','date'], ['end','结束','date'],
+  ['status','状态', [['todo','待做'],['doing','进行中'],['done','已完成'],['dropped','弃用']]],
+  ['confirmed','强调显示', [['','跟随路线'],['yes','已确定'],['no','未确定']]],
+  ['kind','类型', [['','普通任务'],['decision','决策']]],
+  ['result','决策结果','text',true],
+];
+const moduleFields = [
+  ['module_name','显示名称','text',true], ['module_deadline','截止日','date'],
+  ['module_budget_hours','预算工时','number'], ['module_start','手动开始日','date'],
+  ['module_end','手动结束日','date'],
+];
+function notice(message, error = false) {
+  $('notice').textContent = message;
+  $('notice').dataset.error = error;
+}
+async function api(path, data) {
+  const response = await fetch(path, data === undefined ? {} : {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+  });
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error);
+  return body;
+}
+function moduleInfo(id) {
+  const info = {};
+  for (const row of rows) {
+    if (row.module_id !== id) continue;
+    for (const [key] of moduleFields) {
+      if (row[key] && !info[key]) info[key] = row[key];
+    }
+  }
+  return info;
+}
+function moduleLabel(id) {
+  return moduleInfo(id).module_name || id;
+}
+function moduleNames() {
+  return [...new Set(rows.map(row => row.module_id))].map(id => [id, moduleLabel(id)]);
+}
+function assignModule(row, label) {
+  const name = label.trim() || '未分组';
+  if (row.module_id && moduleLabel(row.module_id) === name) return;
+  const existing = moduleNames().find(([id, title]) => title === name || id === name);
+  const previous = row.module_id;
+  if (previous) {
+    const peers = rows.filter(task => task !== row && task.module_id === previous);
+    for (const [key] of moduleFields) {
+      if (row[key] && peers.length && !peers.some(task => task[key])) peers[0][key] = row[key];
+      delete row[key];
+    }
+  }
+  row.module_id = existing?.[0] || name;
+}
+function makeTask(name, module, start, end) {
+  const row = {
+    id: 'task-' + crypto.randomUUID(), name: name.trim(),
+    start, end, status: 'todo', kind: '', confirmed: '',
+  };
+  assignModule(row, module);
+  return row;
+}
+function today() {
+  const now = new Date();
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map(value => String(value).padStart(2, '0')).join('-');
+}
+function outgoing(row) {
+  return (row.next || '').split('|').map(raw => {
+    const [target, ...condition] = raw.trim().split('=');
+    return {target:target.trim(), condition:condition.join('=').trim()};
+  }).filter(entry => entry.target);
+}
+function setOutgoing(row, links) {
+  const result = row.result?.trim();
+  if (row.kind === 'decision' && result) {
+    const before = outgoing(row);
+    const selected = before.find(link => link.condition === result) ||
+                     before.find(link => link.condition === 'ELSE');
+    if (selected && !links.some(link => link.condition === selected.condition)) row.result = '';
+  }
+  row.next = links.map(({target, condition}) => target + (condition ? '=' + condition : '')).join(' | ');
+}
+function connections(row) {
+  const section = document.createElement('details');
+  section.className = 'connections';
+  const heading = document.createElement('summary');
+  heading.textContent = '后续任务与条件';
+  const entries = document.createElement('div');
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.textContent = '＋ 添加连线';
+  add.disabled = !rows.some(task => task !== row);
+  let links = outgoing(row);
+  function draw() {
+    entries.replaceChildren();
+    links.forEach((link, index) => {
+      const item = document.createElement('div');
+      item.className = 'connection-row';
+      const targetLabel = document.createElement('label');
+      targetLabel.textContent = '后续任务';
+      const target = document.createElement('select');
+      for (const task of rows) {
+        if (task === row && task.id !== link.target) continue;
+        const sameName = rows.filter(candidate => candidate.name === task.name).length > 1;
+        const caption = sameName ? task.name + ' · ' + moduleLabel(task.module_id) + ' · ' + task.start : task.name;
+        target.add(new Option(caption, task.id));
+      }
+      if (!rows.some(task => task.id === link.target)) {
+        target.add(new Option('请选择后续任务', link.target));
+      }
+      target.value = link.target;
+      target.onchange = () => { link.target = target.value; setOutgoing(row, links); changed(); };
+      targetLabel.append(target);
+      const conditionLabel = document.createElement('label');
+      conditionLabel.textContent = '条件（可留空）';
+      const condition = document.createElement('input');
+      condition.value = link.condition;
+      condition.placeholder = '例如：通过';
+      condition.oninput = () => {
+        condition.setCustomValidity(condition.value.includes('|') ? '条件不能包含竖线 |。' : '');
+        if (condition.checkValidity()) {
+          link.condition = condition.value.trim();
+          setOutgoing(row, links);
+          changed();
+        } else {
+          condition.reportValidity();
+        }
+      };
+      conditionLabel.append(condition);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = '移除连线';
+      remove.onclick = () => { links.splice(index, 1); setOutgoing(row, links); draw(); changed(); };
+      item.append(targetLabel, conditionLabel, remove);
+      entries.append(item);
+    });
+  }
+  add.onclick = () => {
+    const options = rows.filter(task => task !== row);
+    const target = options.find(task => !links.some(link => link.target === task.id)) || options[0];
+    const elseIndex = links.findIndex(link => link.condition === 'ELSE');
+    const index = elseIndex < 0 ? links.length : elseIndex;
+    links.splice(index, 0, {target:target.id, condition:''});
+    setOutgoing(row, links);
+    draw();
+    changed();
+    entries.children[index].querySelector('select').focus();
+  };
+  section.append(heading, entries, add);
+  draw();
+  return section;
+}
+function matchingTasks() {
+  const words = $('search').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const names = new Map(rows.filter(row => row.module_name)
+    .map(row => [row.module_id, row.module_name]));
+  return rows.map((row, index) => ({row,index})).filter(({row}) => {
+    const text = [row.name, row.module_id, names.get(row.module_id), row.task_details].join(' ').toLowerCase();
+    return words.every(word => text.includes(word));
+  });
+}
+function list() {
+  const results = $('matches');
+  results.replaceChildren();
+  const matches = matchingTasks();
+  if (!matches.length) {
+    const empty = document.createElement('li');
+    empty.className = 'empty';
+    empty.textContent = '未找到匹配任务';
+    results.append(empty);
+  }
+  for (const {row, index} of matches) {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.textContent = (row.name || '新任务') + (row.module_id ? ' · ' + moduleLabel(row.module_id) : '');
+    if (index === current && !moduleMode) button.setAttribute('aria-current', 'true');
+    button.onclick = () => selectTask(index, false, true);
+    item.append(button);
+    results.append(item);
+  }
+}
+function syncDiagram() {
+  $('diagram').querySelector('svg')?.setAttribute('role', 'group');
+  const row = rows[current];
+  for (const node of $('diagram').querySelectorAll('[data-task-id],[data-module-id]')) {
+    node.setAttribute('role', 'button');
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('aria-label', node.querySelector('title').textContent);
+    const selected = !!row && (moduleMode
+      ? node.dataset.moduleId === row.module_id : node.dataset.taskId === row.id);
+    node.classList.toggle('selected', selected);
+    node.setAttribute('aria-pressed', String(selected));
+  }
+}
+function selectTask(index, showModule = false, focusEditor = false) {
+  if (index < 0 || index >= rows.length) return;
+  current = index;
+  moduleMode = showModule;
+  list();
+  editor();
+  syncDiagram();
+  if (focusEditor) $('editing').focus();
+}
+function openBlock(node) {
+  const isModule = node.hasAttribute('data-module-id');
+  const id = isModule ? node.dataset.moduleId : node.dataset.taskId;
+  const index = rows.findIndex(row => (isModule ? row.module_id : row.id) === id);
+  if (index < 0) return;
+  selectTask(index, isModule, true);
+  $('block-details').textContent = node.querySelector('title').textContent;
+  $('block-details').hidden = false;
+}
+function form(fields, row, update = (key, value) => { row[key] = value; }) {
+  const group = document.createElement('div');
+  group.className = 'fields';
+  for (const [key, title, type, wide] of fields) {
+    const label = document.createElement('label');
+    label.textContent = title;
+    if (wide) label.className = 'wide';
+    const input = document.createElement(Array.isArray(type) ? 'select' : 'input');
+    if (Array.isArray(type)) {
+      input.replaceChildren(...type.map(([value, text]) => new Option(text, value)));
+    } else {
+      input.type = type;
+      if (type === 'number') { input.min = '0'; input.step = 'any'; }
+    }
+    input.value = key === 'module' ? moduleLabel(row.module_id)
+      : (key === 'kind' && row[key] === 'task' ? '' : (row[key] ?? ''));
+    if (key === 'module') {
+      input.setAttribute('list', 'module-names');
+      input.onfocus = refreshModuleNames;
+      input.onchange = () => {
+        assignModule(row, input.value);
+        list(); editor(); changed();
+      };
+    } else {
+      input.addEventListener('input', () => {
+        update(key, input.value);
+        if (key === 'name') {
+          if (!moduleMode) $('editing').textContent = row.name || '新任务';
+          list();
+        }
+        changed();
+      });
+    }
+    label.append(input);
+    group.append(label);
+  }
+  return group;
+}
+function removeTask(index) {
+  const [removed] = rows.splice(index, 1);
+  const remainingModule = rows.find(row => row.module_id === removed.module_id);
+  if (remainingModule) {
+    for (const [key] of moduleFields) {
+      if (removed[key] && !rows.some(row => row.module_id === removed.module_id && row[key])) {
+        remainingModule[key] = removed[key];
+      }
+    }
+  }
+  for (const row of rows) {
+    const entries = outgoing(row);
+    const kept = entries.filter(link => link.target !== removed.id.trim());
+    if (kept.length !== entries.length) setOutgoing(row, kept);
+  }
+}
+
+
+function renderLinkedNotes(container, value, placeholder) {
+  container.replaceChildren();
+  if (!value) {
+    container.textContent = placeholder;
+    container.classList.add('notes-empty');
+    return;
+  }
+  container.classList.remove('notes-empty');
+  const pattern = /(?<![\w@])(?:https?:\/\/|www\.)[^\s<>"'，。；、！？（）【】《》]+/gi;
+  let cursor = 0;
+  for (const match of value.matchAll(pattern)) {
+    let address = match[0].replace(/[.,;:!?\]}]+$/, '');
+    while (address.endsWith(')') && address.split(')').length > address.split('(').length) {
+      address = address.slice(0, -1);
+    }
+    if (!address) continue;
+    let url;
+    try {
+      url = new URL(address.startsWith('www.') || /^www\./i.test(address) ? 'https://' + address : address);
+    } catch {
+      continue;
+    }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') continue;
+    container.append(document.createTextNode(value.slice(cursor, match.index)));
+    const link = document.createElement('a');
+    link.href = url.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.title = 'Ctrl + 左键在新标签页打开';
+    link.textContent = address;
+    link.onclick = event => {
+      // Keyboard activation also opens the link.
+      if (!event.ctrlKey && !event.metaKey && event.detail !== 0) event.preventDefault();
+    };
+    container.append(link);
+    cursor = match.index + address.length;
+  }
+  container.append(document.createTextNode(value.slice(cursor)));
+}
+
+function setNotesEditing(editing) {
+  const row = rows[current];
+  const canEdit = !!row && !moduleMode;
+  const active = editing && canEdit;
+  $('task-details').hidden = !active;
+  $('task-details').disabled = !active;
+  $('task-notes').hidden = active;
+  $('edit-notes').disabled = !canEdit;
+  $('edit-notes').textContent = active ? '完成编辑' : '编辑说明';
+  if (active) {
+    $('task-details').focus();
+  } else {
+    renderLinkedNotes($('task-notes'), canEdit ? row.task_details || '' : '',
+      canEdit ? '此任务未填写说明' : '请选择小任务查看说明');
+  }
+}
+
+function editor() {
+  const row = rows[current];
+  $('editor').replaceChildren();
+  $('task-details').value = row && !moduleMode ? (row.task_details || '') : '';
+  setNotesEditing(false);
+  const text = row && (moduleMode
+    ? (moduleInfo(row.module_id).module_name || row.module_id)
+    : [row.name, row.start && row.end ? row.start + ' 至 ' + row.end : ''].filter(Boolean).join(' · '));
+  $('block-details').textContent = text || '';
+  $('block-details').hidden = !text;
+  if (!row) return;
+  const heading = document.createElement('h2');
+  heading.id = 'editing';
+  heading.tabIndex = -1;
+  const info = moduleInfo(row.module_id);
+  heading.textContent = moduleMode ? (info.module_name || row.module_id) : (row.name || '新任务');
+  const advanced = document.createElement('details');
+  advanced.open = moduleMode;
+  const summary = document.createElement('summary');
+  summary.textContent = '模块设置';
+  const updateModule = (key, value) => {
+    const group = rows.filter(candidate => candidate.module_id === row.module_id);
+    const owner = group.find(candidate => candidate[key]) || row;
+    for (const candidate of group) candidate[key] = candidate === owner ? value : '';
+    if (key === 'module_name' && moduleMode) heading.textContent = value || row.module_id;
+    list();
+  };
+  advanced.append(summary, form(moduleFields, info, updateModule));
+  const remove = document.createElement('button');
+  remove.id = 'remove';
+  remove.textContent = '移除任务';
+  remove.onclick = () => {
+    const clearDeadline = rows.length === 1 && $('project-deadline').value;
+    const prompt = '从草稿移除此任务及关联连线？' +
+      (clearDeadline ? ' 这是最后一个任务，项目截止日也会清除。' : '');
+    if (!confirm(prompt)) return;
+    removeTask(current);
+    if (clearDeadline) $('project-deadline').value = '';
+    $('block-details').hidden = true;
+    current = Math.max(0, Math.min(current, rows.length - 1));
+    moduleMode = false; list(); editor(); syncDiagram(); changed();
+  };
+  const fields = form(taskFields, row);
+  $('editor').append(heading, ...(moduleMode ? [advanced, fields] : [fields, advanced]), connections(row), remove);
+}
+function fitWidth() {
+  return Math.max(320, $('preview-pane').clientWidth - 24);
+}
+function canvasWidth(percent) {
+  const available = fitWidth();
+  return Math.max(73, Math.round(72 + (available - 72) * percent / 100));
+}
+function viewOptions() {
+  return {
+    canvas_width: Math.min(MAX_CANVAS_WIDTH, canvasWidth(zoomPercent)),
+    fit_width: fitWidth(),
+    show_deadlines: $('deadlines').checked,
+    project_deadline: $('project-deadline').value,
+  };
+}
+function showDiagram(svg) {
+  latestSvg = svg;
+  $('diagram').innerHTML = svg;
+  syncDiagram();
+  if (revealTask) {
+    const block = [...$('diagram').querySelectorAll('[data-task-id]')]
+      .find(node => node.dataset.taskId === revealTask);
+    if (block) {
+      block.scrollIntoView({block:'nearest', inline:'nearest'});
+      revealTask = undefined;
+    }
+  }
+  $('download').disabled = false;
+  $('download-html').disabled = false;
+}
+async function preview() {
+  const id = ++request;
+  const view = viewOptions();
+  requestedWidth = view.canvas_width;
+  try {
+    const data = await api('/api/preview', {rows, ...view});
+    if (id !== request) return;
+    showDiagram(data.svg);
+    notice(dirty ? '草稿 · 待保存' : '已载入');
+  } catch(error) {
+    if (id === request) notice(error.message + '。保留上次有效预览。', true);
+  }
+}
+function queuePreview() {
+  if (!loaded || opening) return;
+  ++request;
+  $('download').disabled = true;
+  $('download-html').disabled = true;
+  clearTimeout(timer);
+  timer = setTimeout(preview, 140);
+}
+function changed() {
+  dirty = true;
+  notice('草稿 · 更新预览中');
+  updateProjectButtons();
+  queuePreview();
+}
+function updateZoom(percent) {
+  zoomPercent = percent;
+  const slider = $('zoom');
+  slider.value = String(Math.min(2000, Math.max(1, Math.round(percent))));
+  slider.dataset.overflow = String(percent > 2000);
+  slider.setAttribute('aria-valuetext', percent + '%');
+  queuePreview();
+}
+function fitTimeline() {
+  $('zoom-value').value = '100';
+  $('zoom-value').setCustomValidity('');
+  $('preview-pane').scrollLeft = 0;
+  updateZoom(100);
+}
+$('zoom').oninput = () => {
+  const percent = Number($('zoom').value);
+  $('zoom-value').value = String(percent);
+  $('zoom-value').setCustomValidity('');
+  updateZoom(percent);
+};
+$('zoom-value').oninput = () => {
+  const field = $('zoom-value');
+  const percent = field.valueAsNumber;
+  const message = !Number.isFinite(percent) || percent < 0.1 ? '请输入至少 0.1 的百分比。'
+    : canvasWidth(percent) > MAX_CANVAS_WIDTH ? '缩放后图表过宽，请输入较小的百分比。' : '';
+  field.setCustomValidity(message);
+  if (!message) updateZoom(percent);
+};
+$('zoom-value').onchange = () => {
+  const field = $('zoom-value');
+  if (!field.checkValidity()) field.reportValidity();
+};
+$('zoom-value').onkeydown = event => {
+  if (event.key === 'Escape') {
+    $('zoom-value').value = String(zoomPercent);
+    $('zoom-value').setCustomValidity('');
+  }
+};
+$('fit').onclick = fitTimeline;
+$('deadlines').onchange = fitTimeline;
+$('project-deadline').oninput = changed;
+new ResizeObserver(() => {
+  if (!$('preview-pane').hidden && viewOptions().canvas_width !== requestedWidth) queuePreview();
+}).observe($('preview-pane'));
+
+function setupPane({buttonId, bodyId, paneId, splitterId, axis, variable, title, cssClass}) {
+  const workspace = $('workspace');
+  const pane = $(paneId);
+  const body = $(bodyId);
+  const splitter = $(splitterId);
+  const button = $(buttonId);
+  const width = axis === 'x';
+  const direction = width ? 1 : -1;
+  const size = () => width ? pane.clientWidth : pane.clientHeight;
+  function setSize(value) {
+    const bound = width ? workspace.clientWidth - 300 : workspace.clientHeight - 160;
+    const minimum = width ? 120 : 140;
+    const actual = Math.round(Math.max(minimum, Math.min(Math.max(minimum, bound), value)));
+    workspace.style.setProperty(variable, actual + 'px');
+    splitter.setAttribute('aria-valuemin', minimum);
+    splitter.setAttribute('aria-valuemax', Math.max(minimum, bound));
+    splitter.setAttribute('aria-valuenow', actual);
+  }
+  button.onclick = () => {
+    body.hidden = !body.hidden;
+    splitter.hidden = body.hidden;
+    workspace.classList.toggle(cssClass, body.hidden);
+    button.textContent = (body.hidden ? '显示' : '隐藏') + title;
+    button.setAttribute('aria-expanded', String(!body.hidden));
+  };
+  let drag;
+  const coordinate = event => width ? event.clientX : event.clientY;
+  splitter.onpointerdown = event => {
+    if (event.button !== 0) return;
+    drag = {start:coordinate(event), size:size()};
+    splitter.setPointerCapture(event.pointerId);
+    splitter.classList.add('dragging');
+    event.preventDefault();
+  };
+  splitter.onpointermove = event => {
+    if (drag) setSize(drag.size + direction * (coordinate(event) - drag.start));
+  };
+  splitter.onlostpointercapture = () => { drag = null; splitter.classList.remove('dragging'); };
+  splitter.ondblclick = () => workspace.style.removeProperty(variable);
+  splitter.onkeydown = event => {
+    const grow = width ? 'ArrowRight' : 'ArrowUp';
+    const shrink = width ? 'ArrowLeft' : 'ArrowDown';
+    if (event.key === grow || event.key === shrink) {
+      event.preventDefault();
+      setSize(size() + (event.key === grow ? 16 : -16));
+    }
+  };
+}
+setupPane({buttonId:'toggle-left', bodyId:'left-body', paneId:'left-pane', splitterId:'split-right',
+  axis:'x', variable:'--left-width', title:'左栏', cssClass:'hide-left'});
+setupPane({buttonId:'toggle-bottom', bodyId:'bottom-body', paneId:'bottom-pane', splitterId:'split-bottom',
+  axis:'y', variable:'--bottom-height', title:'底栏', cssClass:'hide-bottom'});
+function downloadFile(contents, mime, filename) {
+  const url = URL.createObjectURL(new Blob([contents], {type:mime}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function presentationPage(svg, initialLeft, initialTop, tasks, selected, query) {
+  const moduleTitles = new Map(tasks.filter(task => task.module_name)
+    .map(task => [task.module_id, task.module_name]));
+  const items = tasks.map(task => ({
+    id:task.id, name:task.name, module:moduleTitles.get(task.module_id) || task.module_id,
+    note:task.task_details || '',
+  }));
+  const panelData = JSON.stringify({items, selected, query}).replaceAll('<', '\\u003c');
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目路线图 · 演示</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#edf1f4;color:#182633;font:14px system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;background:#142d3a;color:white}
+h1{font-size:17px;margin:0 12px 0 0}
+button,input{font:inherit}
+button{border:1px solid #cad6dc;border-radius:6px;padding:6px 9px;background:white;color:#243746;cursor:pointer}
+input{width:5.5em;padding:4px 5px}
+#viewport{flex:1;min-height:0;overflow:auto;cursor:grab;overscroll-behavior:contain;touch-action:none;background:#fff}
+#viewport.dragging{cursor:grabbing;user-select:none}
+#canvas{width:max-content;min-width:0}
+#canvas svg{display:block;max-width:none}
+#canvas [data-task-id],#canvas [data-module-id]{cursor:pointer}
+#task-panel{display:grid;grid-template-rows:auto minmax(0,1fr);height:clamp(140px,28dvh,310px);background:#f8fbfc;border-top:1px solid #cad6dc}
+#task-panel.collapsed{height:auto}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px}
+.panel-heading h2{font-size:14px;margin:0}
+.panel-content{display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,2fr);gap:12px;padding:0 12px 10px;min-height:0}
+.panel-content[hidden]{display:none}
+.task-search,#details{display:flex;flex-direction:column;gap:5px;min-height:0;min-width:0}
+.task-search label,#details label{display:flex;flex-direction:column;gap:4px}
+#task-search{width:100%;font:inherit}
+#task-results{list-style:none;margin:0;padding:0;overflow:auto;min-height:0}
+#task-results button{width:100%;text-align:left;margin-bottom:3px;overflow-wrap:anywhere}
+#task-results button[aria-current="true"]{background:#dff2ee;border-color:#77a59b}
+#detail-summary{flex:none;max-height:2.7em;overflow:auto;overflow-wrap:anywhere}
+#details .note-label{flex:none;color:#445969}
+#detail-notes{flex:1;min-height:24px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:6px;border:1px solid #cad6dc;border-radius:6px;background:white}
+#detail-notes a{color:#086b85;text-decoration:underline;cursor:pointer}
+#detail-notes.notes-empty{color:#647583}
+#canvas .panel-selected>rect{stroke:#142d3a;stroke-width:3;stroke-dasharray:5 3;vector-effect:non-scaling-stroke}
+</style>
+</head>
+<body>
+<header>
+  <h1>项目路线图</h1>
+  <button id="minus" type="button" aria-label="缩小">−</button>
+  <label>缩放 <input id="scale" type="number" min="0.01" max="4000" step="any" value="100"> %</label>
+  <button id="plus" type="button" aria-label="放大">＋</button>
+  <button id="fit-view" type="button">适应窗口</button>
+  <button id="reset-view" type="button">恢复导出视图</button>
+</header>
+<main id="viewport" tabindex="0" aria-label="路线图，拖动平移，Ctrl 加滚轮缩放">
+  <div id="canvas">${svg}</div>
+</main>
+<section id="task-panel" class="collapsed" aria-labelledby="panel-title">
+  <div class="panel-heading">
+    <h2 id="panel-title">搜索与任务详细</h2>
+    <button id="toggle-panel" type="button" aria-controls="panel-content" aria-expanded="false">显示底栏</button>
+  </div>
+  <div id="panel-content" class="panel-content" hidden>
+    <div class="task-search">
+      <label>搜索任务 <input id="task-search" type="search" placeholder="任务名称、模块或说明"></label>
+      <ul id="task-results" aria-label="搜索结果"></ul>
+    </div>
+    <section id="details" aria-label="色块详情">
+      <strong id="detail-summary" aria-live="polite">请选择任务</strong>
+      <span id="detail-notes-label" class="note-label">任务详细</span>
+      <div id="detail-notes" role="region" aria-labelledby="detail-notes-label" tabindex="0">选中任务后显示说明</div>
+    </section>
+  </div>
+</section>
+<script>
+const viewport = document.getElementById('viewport');
+const chart = document.querySelector('#canvas svg');
+const field = document.getElementById('scale');
+const detailSummary = document.getElementById('detail-summary');
+const detailNotes = document.getElementById('detail-notes');
+const search = document.getElementById('task-search');
+const results = document.getElementById('task-results');
+${renderLinkedNotes.toString()}
+const panelData = ${panelData};
+const items = new Map(panelData.items.map(item => [item.id, item]));
+const taskBlocks = new Map([...chart.querySelectorAll('[data-task-id]')].map(node => [node.dataset.taskId, node]));
+const moduleBlocks = new Map([...chart.querySelectorAll('[data-module-id]')].map(node => [node.dataset.moduleId, node]));
+let selectedBlock;
+const width = Number(chart.getAttribute('width'));
+const height = Number(chart.getAttribute('height'));
+const initialLeft = ${initialLeft};
+const initialTop = ${initialTop};
+let scale = 1;
+let autoFit = true;
+let drag;
+let ignoreClick = false;
+if (!chart.hasAttribute('viewBox')) chart.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+function zoom(next, x = viewport.clientWidth / 2, y = viewport.clientHeight / 2) {
+  const previous = scale;
+  scale = Math.min(40, Math.max(0.0001, next));
+  const worldX = (viewport.scrollLeft + x) / previous;
+  const worldY = (viewport.scrollTop + y) / previous;
+  chart.style.width = Math.max(1, width * scale) + 'px';
+  chart.style.height = Math.max(1, height * scale) + 'px';
+  viewport.scrollLeft = worldX * scale - x;
+  viewport.scrollTop = worldY * scale - y;
+  field.value = String(Math.round(scale * 10000) / 100);
+}
+function manualZoom(next, x, y) {
+  autoFit = false;
+  zoom(next, x, y);
+}
+function reset() {
+  autoFit = false;
+  zoom(1, 0, 0);
+  viewport.scrollLeft = initialLeft;
+  viewport.scrollTop = initialTop;
+}
+function fitView() {
+  autoFit = true;
+  const availableWidth = viewport.clientWidth;
+  const availableHeight = viewport.clientHeight;
+  if (availableWidth <= 0 || availableHeight <= 0) return;
+  zoom(Math.min(availableWidth / width, availableHeight / height), 0, 0);
+  viewport.scrollLeft = 0;
+  viewport.scrollTop = 0;
+}
+document.getElementById('minus').onclick = () => manualZoom(scale / 1.25);
+document.getElementById('plus').onclick = () => manualZoom(scale * 1.25);
+document.getElementById('fit-view').onclick = fitView;
+document.getElementById('reset-view').onclick = reset;
+field.onchange = () => {
+  if (field.checkValidity() && Number.isFinite(field.valueAsNumber) && field.valueAsNumber > 0) {
+    manualZoom(field.valueAsNumber / 100);
+  } else {
+    field.value = String(Math.round(scale * 10000) / 100);
+  }
+};
+viewport.addEventListener('wheel', event => {
+  if (!event.ctrlKey && !event.metaKey) return;
+  event.preventDefault();
+  const rect = viewport.getBoundingClientRect();
+  manualZoom(scale * (event.deltaY < 0 ? 1.12 : 1 / 1.12), event.clientX - rect.left, event.clientY - rect.top);
+}, {passive:false});
+viewport.onpointerdown = event => {
+  if (event.button !== 0) return;
+  ignoreClick = false;
+  drag = {id:event.pointerId, x:event.clientX, y:event.clientY,
+    left:viewport.scrollLeft, top:viewport.scrollTop, moved:false};
+};
+viewport.onpointermove = event => {
+  if (!drag || event.pointerId !== drag.id) return;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  if (!drag.moved) {
+    if (Math.abs(dx) + Math.abs(dy) < 5) return;
+    drag.moved = true;
+    autoFit = false;
+    viewport.setPointerCapture(event.pointerId);
+    viewport.classList.add('dragging');
+  }
+  viewport.scrollLeft = drag.left - dx;
+  viewport.scrollTop = drag.top - dy;
+};
+function endDrag() {
+  ignoreClick = !!drag?.moved;
+  drag = undefined;
+  viewport.classList.remove('dragging');
+}
+window.addEventListener('pointerup', endDrag);
+viewport.onpointercancel = endDrag;
+function matches() {
+  const words = search.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);
+  return [...items.values()].filter(item => {
+    const text = [item.name, item.module, item.note].join(' ').toLowerCase();
+    return words.every(word => text.includes(word));
+  });
+}
+function refreshResults() {
+  results.replaceChildren();
+  const found = matches();
+  if (!found.length) {
+    const empty = document.createElement('li');
+    empty.textContent = '未找到匹配任务';
+    results.append(empty);
+  }
+  for (const task of found) {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = [task.name, task.module].filter(Boolean).join(' · ');
+    if (selectedBlock?.dataset.taskId === task.id) button.setAttribute('aria-current', 'true');
+    button.onclick = () => showBlock(taskBlocks.get(task.id), true);
+    item.append(button);
+    results.append(item);
+  }
+}
+function showBlock(node, reveal = false) {
+  if (!node) return;
+  selectedBlock?.classList.remove('panel-selected');
+  selectedBlock = node;
+  node.classList.add('panel-selected');
+  detailSummary.textContent = node.querySelector('title')?.textContent || '色块详情';
+  renderLinkedNotes(detailNotes, items.get(node.dataset.taskId)?.note || '',
+    node.dataset.taskId ? '此任务未填写说明' : '请选择小任务查看说明');
+  refreshResults();
+  if (reveal) node.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+viewport.onclick = event => {
+  if (!ignoreClick) showBlock(event.target.closest('[data-task-id],[data-module-id]'));
+};
+search.oninput = refreshResults;
+search.onkeydown = event => {
+  if (event.key === 'Enter') showBlock(taskBlocks.get(matches()[0]?.id), true);
+};
+const togglePanel = document.getElementById('toggle-panel');
+togglePanel.onclick = () => {
+  const content = document.getElementById('panel-content');
+  content.hidden = !content.hidden;
+  document.getElementById('task-panel').classList.toggle('collapsed', content.hidden);
+  togglePanel.setAttribute('aria-expanded', String(!content.hidden));
+  togglePanel.textContent = content.hidden ? '显示底栏' : '隐藏底栏';
+};
+search.value = panelData.query || '';
+refreshResults();
+const selected = panelData.selected;
+if (selected) showBlock((selected.module ? moduleBlocks : taskBlocks).get(selected.id));
+fitView();
+new ResizeObserver(() => { if (autoFit) fitView(); }).observe(viewport);
+<\/script>
+</body>
+</html>`;
+}
+$('download').onclick = () => downloadFile(latestSvg, 'image/svg+xml;charset=utf-8', 'branch_gantt.svg');
+$('download-html').onclick = () => {
+  const pane = $('preview-pane');
+  const task = rows[current];
+  const selected = task ? {module:moduleMode, id:moduleMode ? task.module_id : task.id} : null;
+  const html = presentationPage(latestSvg, Math.round(pane.scrollLeft), Math.round(pane.scrollTop),
+    rows, selected, $('search').value);
+  downloadFile(html, 'text/html;charset=utf-8', 'roadmap-presentation.html');
+};
+$('edit-notes').onclick = () => setNotesEditing($('task-details').hidden);
+$('task-details').onkeydown = event => {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    setNotesEditing(false);
+    $('edit-notes').focus();
+  }
+};
+$('task-details').oninput = () => {
+  const row = rows[current];
+  if (row && !moduleMode) {
+    row.task_details = $('task-details').value;
+    list();
+    changed();
+  }
+};
+$('search').oninput = list;
+$('search').onkeydown = event => {
+  if (event.key !== 'Enter') return;
+  const first = matchingTasks()[0];
+  if (first) { event.preventDefault(); selectTask(first.index, false, true); }
+};
+$('diagram').onclick = event => {
+  const block = event.target.closest('[data-task-id],[data-module-id]');
+  if (block) openBlock(block);
+};
+$('diagram').onkeydown = event => {
+  if (!['Enter', ' '].includes(event.key)) return;
+  const block = event.target.closest('[data-task-id],[data-module-id]');
+  if (block) { event.preventDefault(); openBlock(block); }
+};
+function refreshModuleNames() {
+  $('module-names').replaceChildren(...moduleNames().map(([, label]) => new Option(label, label)));
+}
+$('add').onclick = () => {
+  const selected = rows[current];
+  refreshModuleNames();
+  $('new-task-name').value = '';
+  $('new-task-name').setCustomValidity('');
+  $('new-task-module').value = selected ? moduleLabel(selected.module_id) : '';
+  $('new-task-start').value = today();
+  $('new-task-end').value = today();
+  $('new-task-end').setCustomValidity('');
+  $('task-dialog').showModal();
+};
+$('cancel-add').onclick = () => $('task-dialog').close();
+$('new-task-name').oninput = () => $('new-task-name').setCustomValidity('');
+$('new-task-start').oninput = () => {
+  const end = $('new-task-end');
+  if (end.value < $('new-task-start').value) end.value = $('new-task-start').value;
+  end.setCustomValidity('');
+};
+$('new-task-end').oninput = () => $('new-task-end').setCustomValidity('');
+$('add-form').onsubmit = event => {
+  event.preventDefault();
+  const name = $('new-task-name');
+  const start = $('new-task-start').value;
+  const end = $('new-task-end');
+  if (!name.value.trim()) {
+    name.setCustomValidity('请输入任务名称。');
+    name.reportValidity();
+    return;
+  }
+  if (end.value < start) {
+    end.setCustomValidity('结束日期不得早于开始日期。');
+    end.reportValidity();
+    return;
+  }
+  const row = makeTask(name.value, $('new-task-module').value, start, end.value);
+  rows.push(row);
+  $('task-dialog').close();
+  revealTask = row.id;
+  $('search').value = '';
+  selectTask(rows.length - 1);
+  changed();
+};
+function updateProjectButtons() {
+  const busy = saving || opening;
+  $('open').disabled = busy;
+  $('new').disabled = busy;
+  $('save').disabled = busy || !loaded || (!dirty && !!fileToken);
+  $('save-as').disabled = busy || !loaded;
+}
+function showProjectName(data) {
+  projectName = data.name || '未命名项目';
+  fileToken = data.token;
+  revision = data.revision;
+  $('project-name').textContent = projectName;
+  $('project-name').title = data.filename || projectName;
+}
+async function saveProject(copy = false) {
+  clearTimeout(timer);
+  const id = ++request;
+  const snapshot = JSON.stringify(rows);
+  const view = viewOptions();
+  saving = true;
+  updateProjectButtons();
+  try {
+    const data = await api(copy ? '/api/save-as' : '/api/save',
+      {token:fileToken, rows:JSON.parse(snapshot), revision, ...view});
+    if (data.cancelled) { notice('已取消保存'); return; }
+    showProjectName(data);
+    dirty = snapshot !== JSON.stringify(rows) || view.project_deadline !== $('project-deadline').value;
+    if (id === request) {
+      showDiagram(data.svg);
+      notice(dirty ? '草稿 · 待保存' : '已保存');
+    }
+  } catch(error) {
+    notice(error.message, true);
+  } finally {
+    saving = false;
+    updateProjectButtons();
+  }
+}
+function loadProject(data) {
+  rows = data.rows;
+  revealTask = undefined;
+  showProjectName(data);
+  loaded = true;
+  dirty = false;
+  current = 0;
+  moduleMode = false;
+  $('search').value = '';
+  $('project-deadline').value = data.project_deadline || '';
+  $('project-deadline').disabled = false;
+  $('add').disabled = false;
+  $('search').disabled = false;
+  $('diagram').replaceChildren();
+  $('download').disabled = true;
+  $('download-html').disabled = true;
+  list(); editor(); updateProjectButtons();
+}
+function canSwitch() {
+  return !dirty || confirm('当前项目有未保存的修改，仍要继续吗？');
+}
+async function openProject(startup = false) {
+  if (!startup && !canSwitch()) return;
+  clearTimeout(timer);
+  ++request;
+  opening = true;
+  updateProjectButtons();
+  let opened = false;
+  try {
+    if (!startup) notice('请在系统文件浏览器中选择 CSV');
+    const data = startup ? await api('/api/project') : await api('/api/open', {});
+    if (data.cancelled) { notice('已取消打开'); return; }
+    loadProject(data);
+    opened = true;
+    if (data.warning) notice(data.warning, true);
+  } catch(error) {
+    notice(error.message, true);
+  } finally {
+    opening = false;
+    updateProjectButtons();
+  }
+  if (opened) fitTimeline();
+}
+$('save').onclick = () => saveProject();
+$('save-as').onclick = () => saveProject(true);
+$('open').onclick = () => openProject();
+$('new').onclick = () => {
+  if (!canSwitch()) return;
+  clearTimeout(timer);
+  ++request;
+  loadProject({rows:[], name:'未命名项目'});
+  fitTimeline();
+  $('add').focus();
+};
+window.addEventListener('beforeunload', event => {
+  if (dirty) { event.preventDefault(); event.returnValue = ''; }
+});
+openProject(true);
+</script>
+</html>

@@ -1,0 +1,7 @@
+﻿id,name,module_id,start,end,status,spent_hours,next,kind,result,confirmed,module_name,module_deadline,module_budget_hours,module_start,module_end,project_deadline,task_details
+pilot,小规模实验,research,2026-11-26,2026-11-28,done,6.5,review,,,yes,可行性研究,2026-12-07,24,,2026-12-06,2027-05-15,测试测试测试
+review,指标达标且可复现？,research,2026-11-29,2026-11-29,done,1,scale=通过 | debug=未通过 | redesign=ELSE,decision,未通过,,,,,,,,
+scale,扩大样本,research,2026-11-30,2026-12-05,dropped,0,write,,,no,,,,,,,
+debug,排查失败样本并复跑,research,2026-11-30,2026-12-05,doing,3,review,,,,,,,,,,
+write,撰写研究报告,report,2026-12-07,2026-12-11,todo,0,,,,,结论与报告,2026-12-11,8,,,,
+redesign,复核实验设计,research,2026-12-01,2026-12-05,todo,0,,,,,,,,,,,
